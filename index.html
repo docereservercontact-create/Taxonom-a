@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Examen Taxonomía</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{font-family:Arial;background:#eef2f7;margin:0}
+.container{max-width:900px;margin:auto;background:white;padding:20px;margin-top:30px;border-radius:10px}
+h1{color:#1a237e}
+button{background:#1a237e;color:white;padding:10px;border:none;border-radius:5px;margin:5px;cursor:pointer}
+.timer{font-size:20px;color:#c62828;font-weight:bold}
+.question{margin:20px 0}
+.hidden{display:none}
+.nav{margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="inicio">
+<h1>Examen Taxonomía</h1>
+<p>Nombre:</p>
+<input type="text" id="nombre">
+<p>Número de cuenta:</p>
+<input type="text" id="cuenta">
+<br><br>
+<button onclick="iniciar()">Comenzar examen</button>
+</div>
+
+<div class="container hidden" id="examen">
+<div class="timer" id="timer"></div>
+<div id="pregunta"></div>
+<div class="nav">
+<button onclick="anterior()">Anterior</button>
+<button onclick="siguiente()">Siguiente</button>
+<button onclick="finalizar()">Finalizar</button>
+</div>
+</div>
+
+<div class="container hidden" id="resultado"></div>
+
+<script>
+
+const preguntas = [
+
+{q:"¿Qué es la taxonomía?",o:["Estudio de fósiles","Clasificación de seres vivos","Estudio del clima","Mutación"],a:1},
+{q:"La taxonomía permite:",o:["Destruir organismos","Organizar biodiversidad","Mutar genes","Clonar"],a:1},
+{q:"La clasificación moderna usa:",o:["Azar","ADN","Clima","Color"],a:1},
+{q:"Tipo de célula es un criterio:",o:["Falso","Verdadero","Solo en plantas","Solo animales"],a:1},
+{q:"Procariota significa:",o:["Con núcleo","Sin núcleo","Con ADN","Mutado"],a:1},
+{q:"Eucariota significa:",o:["Sin núcleo","Con núcleo","Sin ADN","Mutado"],a:1},
+{q:"Unicelular tiene:",o:["Muchas células","Una célula","Tejidos","Órganos"],a:1},
+{q:"Multicelular tiene:",o:["Una célula","Muchas células","Sin ADN","Mutado"],a:1},
+{q:"Autótrofo produce:",o:["Nada","Su alimento","Mutación","Clon"],a:1},
+{q:"Heterótrofo obtiene:",o:["Luz","Alimento externo","ADN","Mutación"],a:1},
+
+{q:"Reproducción asexual:",o:["Con gametos","Sin gametos","Mutación","Clonación humana"],a:1},
+{q:"Reproducción sexual:",o:["Sin gametos","Con gametos","Mutación","Clonación"],a:1},
+{q:"La evolución se basa en:",o:["Color","ADN","Clima","Mutación"],a:1},
+{q:"Reino Monera incluye:",o:["Plantas","Bacterias","Animales","Hongos"],a:1},
+{q:"Monera es:",o:["Eucariota","Procariota","Multicelular","Animal"],a:1},
+
+{q:"Reino Protista es:",o:["Complejo","Simple eucariota","Procariota","Animal"],a:1},
+{q:"Ejemplo protista:",o:["Perro","Ameba","Pino","Hongo"],a:1},
+{q:"Reino Fungi incluye:",o:["Animales","Hongos","Plantas","Bacterias"],a:1},
+{q:"Hongos son:",o:["Autótrofos","Heterótrofos","Procariotas","Clonados"],a:1},
+{q:"Pared de hongos:",o:["Celulosa","Quitina","ADN","Proteína"],a:1},
+
+{q:"Reino Plantae es:",o:["Heterótrofo","Autótrofo","Procariota","Animal"],a:1},
+{q:"Plantas realizan:",o:["Respiración","Fotosíntesis","Mutación","Clonación"],a:1},
+{q:"Pared vegetal:",o:["Quitina","Celulosa","Proteína","ADN"],a:1},
+{q:"Reino Animalia:",o:["Autótrofo","Heterótrofo","Procariota","Fungi"],a:1},
+{q:"Animales tienen:",o:["Pared celular","Sin pared","Cloroplastos","ADN libre"],a:1},
+
+{q:"Ejemplo animal:",o:["Hongo","Perro","Alga","Bacteria"],a:1},
+{q:"Protistas viven en:",o:["Aire","Agua","Fuego","Vacío"],a:1},
+{q:"Clasificación usa:",o:["Color","Características","Clima","Suerte"],a:1},
+{q:"Relación evolutiva usa:",o:["ADN","Color","Forma","Clima"],a:1},
+{q:"Taxonomía estudia:",o:["Clima","Seres vivos","Mutación","Clonación"],a:1}
+
+];
+
+let actual=0,respuestas=[],tiempos=[];
+let tiempoInicioPregunta=0;
+let totalTiempo=30*65;
+let timerInterval;
+let inicioExamen;
+
+function iniciar(){
+inicioExamen=Date.now();
+tiempoInicioPregunta=Date.now();
+document.getElementById("inicio").classList.add("hidden");
+document.getElementById("examen").classList.remove("hidden");
+timer();
+mostrar();
+}
+
+function timer(){
+timerInterval=setInterval(()=>{
+totalTiempo--;
+let h=Math.floor(totalTiempo/3600);
+let m=Math.floor((totalTiempo%3600)/60);
+let s=totalTiempo%60;
+document.getElementById("timer").innerText=
+`${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+if(totalTiempo<=0) finalizar();
+},1000);
+}
+
+function mostrar(){
+let p=preguntas[actual];
+let html=`<div class='question'><h3>${actual+1}. ${p.q}</h3>`;
+p.o.forEach((op,i)=>{
+html+=`<label><input type="radio" name="op" value="${i}"> ${op}</label><br>`;
+});
+html+="</div>";
+document.getElementById("pregunta").innerHTML=html;
+tiempoInicioPregunta=Date.now();
+}
+
+function guardarTiempo(){
+let tiempo=(Date.now()-tiempoInicioPregunta)/1000;
+tiempos[actual]=tiempo;
+}
+
+function guardarRespuesta(){
+let sel=document.querySelector('input[name="op"]:checked');
+if(sel) respuestas[actual]=parseInt(sel.value);
+}
+
+function siguiente(){
+guardarTiempo(); guardarRespuesta();
+if(actual<preguntas.length-1){actual++;mostrar();}
+}
+
+function anterior(){
+guardarTiempo(); guardarRespuesta();
+if(actual>0){actual--;mostrar();}
+}
+
+function finalizar(){
+clearInterval(timerInterval);
+guardarTiempo(); guardarRespuesta();
+
+let correctas=0;
+preguntas.forEach((p,i)=>{
+if(respuestas[i]==p.a) correctas++;
+});
+
+let tiempoTotal=(Date.now()-inicioExamen)/1000;
+
+let res=`<h2>Resultados</h2>
+<p>Nombre: ${document.getElementById("nombre").value}</p>
+<p>Cuenta: ${document.getElementById("cuenta").value}</p>
+<p>Calificación: ${(correctas/preguntas.length*10).toFixed(2)}</p>
+<p>Tiempo total: ${tiempoTotal.toFixed(2)} s</p>`;
+
+preguntas.forEach((p,i)=>{
+res+=`<p>${i+1}. Tiempo: ${tiempos[i] ? tiempos[i].toFixed(2) : 0} s</p>`;
+});
+
+res+=`<button onclick="pdf()">Descargar PDF</button>`;
+
+document.getElementById("examen").classList.add("hidden");
+document.getElementById("resultado").classList.remove("hidden");
+document.getElementById("resultado").innerHTML=res;
+}
+
+function pdf(){
+const {jsPDF}=window.jspdf;
+let doc=new jsPDF();
+doc.text(document.getElementById("resultado").innerText,10,10);
+doc.save("resultado_taxonomia.pdf");
+}
+
+</script>
+
+</body>
+</html>
